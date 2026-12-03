@@ -81,6 +81,9 @@ def build(library: Path, core: Path, version: str) -> None:
     import homeassistant
 
     target = REPO / "custom_components" / DOMAIN
+    # The brand images live only in the custom build (core takes them from the
+    # brands repo), so keep them across the rebuild.
+    brand = {path.name: path.read_bytes() for path in (target / "brand").glob("*.png")}
     shutil.rmtree(target, ignore_errors=True)
     shutil.copytree(
         core / "homeassistant" / "components" / DOMAIN,
@@ -89,6 +92,10 @@ def build(library: Path, core: Path, version: str) -> None:
             "quality_scale.yaml", "translations", "__pycache__"
         ),
     )
+    if brand:
+        (target / "brand").mkdir()
+        for name, data in brand.items():
+            (target / "brand" / name).write_bytes(data)
 
     for path in target.glob("*.py"):
         text = path.read_text(encoding="utf-8")
