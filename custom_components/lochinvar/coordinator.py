@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from .lochinvar_modbus import LochinvarBoiler
 
 if TYPE_CHECKING:
-    from .outdoor_feed import OutdoorTemperatureFeed
+    from .bms_writer import BmsWriter
 from modbus_connection import ModbusError
 from modbus_connection.model import UpdateReport
 
@@ -44,7 +44,7 @@ class LochinvarCoordinator(DataUpdateCoordinator[UpdateReport]):
             update_interval=timedelta(seconds=SCAN_INTERVAL),
         )
         self.device = device
-        self.outdoor_feed: OutdoorTemperatureFeed | None = None
+        self.bms_writer: BmsWriter | None = None
         self._failed: frozenset[str] = frozenset()
         # The board reports no serial number; the config entry is its identity.
         self.device_info = DeviceInfo(

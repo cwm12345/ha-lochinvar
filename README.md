@@ -64,8 +64,9 @@ Settings → Devices & services → Add integration → Lochinvar, then give:
 - **Binary sensors:** flame, gas valve, the pumps, thermostat demands, the
   safety switches, alarm and run-time contacts, and a lockout problem
   sensor. The manual only gives each input as ON/OFF, so the safety switches
-  carry no device class. **Outdoor temperature fed** (diagnostic) says
-  whether the boiler is using a fed outdoor temperature.
+  carry no device class. **Outdoor temperature fed** and **Water setpoint
+  commanded** (diagnostic) say whether the boiler is using a value from Home
+  Assistant.
 
 ## Feeding the outdoor temperature (option)
 
@@ -103,7 +104,7 @@ to **Fahrenheit**:
 
 A Fahrenheit boiler converts each value we write from °F to °C itself, and
 that conversion breaks below freezing (details in the
-[lochinvar-modbus README](https://github.com/cwm12345/lochinvar-modbus#writes-the-outdoor-temperature-only)).
+[lochinvar-modbus README](https://github.com/cwm12345/lochinvar-modbus#outdoor-temperature)).
 
 A boiler set to **Celsius** would work differently. Per the manual, it takes
 signed tenths of a degree C with no conversion. So the freezing limit, and
@@ -113,6 +114,37 @@ whether below-freezing values work at all, would likely differ.
 Celsius code path (values clamped to -40 to 60 °C), but that path has never
 been run against a Celsius boiler. Don't rely on the feed with one until it
 has been tested.
+
+## Commanding the water setpoint (option)
+
+Home Assistant can also give the boiler its space heat water setpoint. Under
+**Configure**, pick an entity as the **Water setpoint source**: a template
+sensor, `input_number` or `number` with a temperature unit. Its value goes
+into the boiler every 30 seconds, in the same write as the outdoor
+temperature, so there is one writer and the two never undo each other.
+
+- The boiler needs **BMS TYPE** set to **SETPOINT** (installer menu, Control
+  Modes), and the options need its BMS settings from the same menu: the
+  temperatures at low and high analog input, the volts at minimum and
+  maximum, and ON volts. Defaults are the manual's (70 °F at 2 V, 180 °F at
+  10 V, on at 2 V).
+- **While a setpoint is commanded the boiler runs on it alone.** It is the
+  call for heat as well as the target: the boiler's thermostat inputs, reset
+  curve and boost are set aside. Tested on a live Knight WHB399N: with its
+  tank thermostat calling, a 100 °F command took over within 10 s (status
+  "BMS demand").
+- So the source decides when the boiler heats. To hand control back, make it
+  unavailable or unknown, or clear the option. A value the boiler can't take
+  (below the lowest setpoint the scale allows as a call, or above its top) is
+  treated the same way, with a warning in the log.
+- It fails safe. With no usable value, the integration clears the command in
+  its next write and the boiler is back on its own control at once. If Home
+  Assistant or the link stops, the boiler drops the command after its BAS
+  TIMEOUT. Keep that longer than the 30 s write interval.
+- The setpoint goes out in steps of about 1.3 °F (whole percent of the 0-10 V
+  input).
+- Not tested yet: whether the boiler's own space heat setpoint caps a
+  commanded setpoint above it.
 
 ## Up front
 
