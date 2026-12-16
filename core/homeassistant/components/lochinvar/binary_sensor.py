@@ -111,6 +111,13 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[LochinvarBinarySensorDescription, ...] = (
         entity_category=_DIAGNOSTIC,
         value_fn=lambda d: d.bms.outdoor_temperature_fed,
     ),
+    LochinvarBinarySensorDescription(
+        key="water_setpoint_commanded",
+        translation_key="water_setpoint_commanded",
+        component="bms",
+        entity_category=_DIAGNOSTIC,
+        value_fn=lambda d: d.bms.water_setpoint_commanded,
+    ),
 )
 
 

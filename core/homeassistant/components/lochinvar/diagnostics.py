@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from modbus_connection import ModbusError
@@ -27,15 +28,17 @@ async def async_get_config_entry_diagnostics(
         registers: dict[str, Any] = await device.async_read_raw()
     except ModbusError as err:
         registers = {"error": str(err) or type(err).__name__}
-    feed = coordinator.outdoor_feed
+    writer = coordinator.bms_writer
     return {
         "temperature_unit": device.temperature_unit.value,
-        "outdoor_feed": None
-        if feed is None
+        "bms_writer": None
+        if writer is None
         else {
-            "source": feed.source,
-            "feeding": feed.feeding,
-            "last_value": feed.last_value,
+            "outdoor_source": writer.outdoor_source,
+            "outdoor_value": writer.outdoor_value,
+            "setpoint_source": writer.setpoint_source,
+            "setpoint_value": writer.setpoint_value,
+            "scale": None if writer.scale is None else asdict(writer.scale),
         },
         "updated": sorted(coordinator.data.updated),
         "failed": {k: str(v) for k, v in coordinator.data.failed.items()},

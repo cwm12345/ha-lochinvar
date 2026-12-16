@@ -1,4 +1,4 @@
-"""Test feeding the boiler an outdoor temperature from another sensor."""
+"""Test the BMS writer feeding the boiler an outdoor temperature."""
 
 # Written by Claude, guided by Chris.
 
@@ -206,10 +206,12 @@ async def test_diagnostics_show_the_feed(
     hass.states.async_set(SOURCE, "41.0", _F)
     await _tick(hass, freezer)
     result = await get_diagnostics_for_config_entry(hass, hass_client, init_integration)
-    assert result["outdoor_feed"] == {
-        "source": SOURCE,
-        "feeding": True,
-        "last_value": 41.0,
+    assert result["bms_writer"] == {
+        "outdoor_source": SOURCE,
+        "outdoor_value": 41.0,
+        "setpoint_source": None,
+        "setpoint_value": None,
+        "scale": None,
     }
 
 
@@ -239,7 +241,7 @@ async def test_options_flow_sets_and_clears_the_source(
         )
         await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert init_integration.options == {}
+    assert CONF_OUTDOOR_TEMPERATURE_SOURCE not in init_integration.options
     assert unit.holding[0] == 0
 
     await _tick(hass, freezer)
