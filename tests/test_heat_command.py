@@ -88,6 +88,25 @@ async def test_heat_off_and_on(
     assert unit.holding[0] == ENABLE_BIT | SETPOINT_BIT
 
 
+async def test_heat_off_zeroes_a_live_setpoint(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    mock_connection: MockModbusConnection,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Off with a setpoint source still giving a value writes 0 %."""
+    unit = mock_connection.for_unit(1)
+    hass.states.async_set(SETPOINT_SOURCE, "110", _F)
+    hass.states.async_set(HEAT_SOURCE, STATE_ON)
+    await _tick(hass, freezer)
+    assert unit.holding[2] > 0
+    hass.states.async_set(HEAT_SOURCE, STATE_OFF)
+    await _tick(hass, freezer)
+    assert unit.holding[2] == 0
+    assert unit.holding[1] & 1 == 0
+    assert unit.holding[0] == ENABLE_BIT | SETPOINT_BIT
+
+
 async def test_unavailable_hands_the_call_back(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
