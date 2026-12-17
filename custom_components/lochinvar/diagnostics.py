@@ -38,6 +38,8 @@ async def async_get_config_entry_diagnostics(
             "outdoor_value": writer.outdoor_value,
             "setpoint_source": writer.setpoint_source,
             "setpoint_value": writer.setpoint_value,
+            "heat_source": writer.heat_source,
+            "heat_value": writer.heat_value,
             "scale": None if writer.scale is None else asdict(writer.scale),
         },
         "updated": sorted(coordinator.data.updated),

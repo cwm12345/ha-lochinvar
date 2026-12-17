@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 
 from .bms_writer import BmsWriter
 from .const import (
+    CONF_HEAT_SOURCE,
     CONF_OUTDOOR_TEMPERATURE_SOURCE,
     CONF_SETPOINT_ON_VOLTS,
     CONF_SETPOINT_TEMPERATURE_AT_MAX,
@@ -52,13 +53,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: LochinvarConfigEntry) ->
     entry.runtime_data = coordinator
     outdoor_source = entry.options.get(CONF_OUTDOOR_TEMPERATURE_SOURCE)
     setpoint_source = entry.options.get(CONF_WATER_SETPOINT_SOURCE)
-    if outdoor_source or setpoint_source:
+    heat_source = entry.options.get(CONF_HEAT_SOURCE)
+    if outdoor_source or setpoint_source or heat_source:
         coordinator.bms_writer = BmsWriter(
             hass,
             coordinator,
             outdoor_source=outdoor_source or None,
             setpoint_source=setpoint_source or None,
             scale=setpoint_scale(entry.options) if setpoint_source else None,
+            heat_source=heat_source or None,
         )
         coordinator.bms_writer.async_start()
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))

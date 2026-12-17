@@ -17,6 +17,7 @@ SCAN_INTERVAL = 30
 
 CONF_OUTDOOR_TEMPERATURE_SOURCE = "outdoor_temperature_source"
 CONF_WATER_SETPOINT_SOURCE = "water_setpoint_source"
+CONF_HEAT_SOURCE = "heat_source"
 FEED_INTERVAL = 30
 """Seconds between BMS command writes. The manual asks for a refresh at least
 every 4 minutes; a live boiler kept an unrefreshed outdoor value 5 min 10 s.

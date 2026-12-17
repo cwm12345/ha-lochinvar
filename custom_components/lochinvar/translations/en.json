@@ -34,7 +34,8 @@
           "setpoint_temperature_at_max": "BMS temperature at high analog input",
           "setpoint_volts_at_min": "Volts at minimum",
           "setpoint_volts_at_max": "Volts at maximum",
-          "setpoint_on_volts": "ON volts"
+          "setpoint_on_volts": "ON volts",
+          "heat_source": "Space heat source"
         },
         "data_description": {
           "outdoor_temperature_source": "A temperature sensor to use as the boiler's outdoor temperature, written every 30 seconds in place of its own outdoor sensor. Leave empty to use the boiler's sensor. Needs ModBus/BACnet set to ACTIVE in the boiler's installer menu. If the sensor has no value, the boiler goes straight back to its own sensor; if Home Assistant stops, it does so after about 5 minutes. Values under 32 \u00b0F are sent as 32 \u00b0F. While fed, the Outdoor temperature sensor shows the fed value.",
@@ -43,9 +44,10 @@
           "setpoint_temperature_at_max": "From the boiler's installer menu, in the boiler's display unit.",
           "setpoint_volts_at_min": "From the boiler's installer menu.",
           "setpoint_volts_at_max": "From the boiler's installer menu.",
-          "setpoint_on_volts": "From the boiler's installer menu. A setpoint has to map above this to count as a call, which sets the lowest setpoint that can be sent."
+          "setpoint_on_volts": "From the boiler's installer menu. A setpoint has to map above this to count as a call, which sets the lowest setpoint that can be sent.",
+          "heat_source": "An on/off entity that becomes the boiler's space-heat call, written every 30 seconds in place of its room thermostat 1 input. Off stops space heating whatever the wired thermostat says; DHW keeps running from the boiler's own tank sensor. On lets the boiler space heat, at the water setpoint above if one is set, otherwise at its own setpoint. When the entity is unavailable, the boiler goes straight back to its wired thermostat; if Home Assistant stops, it does so after its BAS TIMEOUT. While set, the Room thermostat 1 demand sensor shows the commanded call. Leave empty to leave the call to the boiler."
         },
-        "description": "Write values from Home Assistant into the boiler: an outdoor temperature, for an outdoor sensor that reads wrong (for example in sun), and a water setpoint. Both go out together every 30 seconds. Needs ModBus/BACnet set to ACTIVE in the boiler's installer menu."
+        "description": "Write values from Home Assistant into the boiler: an outdoor temperature, for an outdoor sensor that reads wrong (for example in sun), a water setpoint, and the space-heat call. They all go out together every 30 seconds. Needs ModBus/BACnet set to ACTIVE in the boiler's installer menu."
       }
     },
     "error": {
@@ -116,6 +118,9 @@
       },
       "water_setpoint_commanded": {
         "name": "Water setpoint commanded"
+      },
+      "heat_commanded": {
+        "name": "Space heat commanded"
       }
     },
     "sensor": {
