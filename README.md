@@ -64,9 +64,9 @@ Settings → Devices & services → Add integration → Lochinvar, then give:
 - **Binary sensors:** flame, gas valve, the pumps, thermostat demands, the
   safety switches, alarm and run-time contacts, and a lockout problem
   sensor. The manual only gives each input as ON/OFF, so the safety switches
-  carry no device class. **Outdoor temperature fed** and **Water setpoint
-  commanded** (diagnostic) say whether the boiler is using a value from Home
-  Assistant.
+  carry no device class. **Outdoor temperature fed**, **Water setpoint
+  commanded** and **Space heat commanded** (diagnostic) say whether the
+  boiler is using a value from Home Assistant.
 
 ## Feeding the outdoor temperature (option)
 
@@ -143,8 +143,28 @@ temperature, so there is one writer and the two never undo each other.
   TIMEOUT. Keep that longer than the 30 s write interval.
 - The setpoint goes out in steps of about 1.3 °F (whole percent of the 0-10 V
   input).
-- Not tested yet: whether the boiler's own space heat setpoint caps a
-  commanded setpoint above it.
+- The boiler's own space heat setpoint doesn't cap a commanded setpoint:
+  tested live, 115 °F held with SH1 at 110 °F.
+
+## Switching space heat on and off (option)
+
+Pick an on/off entity (`binary_sensor`, `input_boolean` or `switch`) as the
+**Space heat source** and it becomes the boiler's space-heat call, in place of
+its wired room thermostat 1 input. It goes out in the same 30-second write.
+
+- **Off** stops space heating whatever the wired thermostat says. DHW keeps
+  running from the boiler's own tank sensor. Tested live on a Knight WHB399N
+  with its thermostat input calling: standby within 10 s and no flame for 3
+  minutes; a DHW call while off ran as usual.
+- **On** lets it space heat, at the commanded water setpoint if one is set
+  (tested: "BMS demand" at the commanded 109 °F within 11 s), otherwise at
+  its own setpoint.
+- Unavailable, unknown or a cleared option hands the call back to the wired
+  thermostat in the next write. If Home Assistant stops, the boiler goes
+  back to it after its BAS TIMEOUT.
+- While it's set, **Room thermostat 1 demand** shows the commanded call, not
+  the wired thermostat: the board reports the coil it was written.
+- The first write goes out as soon as the integration loads, not 30 s later.
 
 ## Up front
 

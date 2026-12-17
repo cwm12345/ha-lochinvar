@@ -36,6 +36,7 @@ from homeassistant.helpers.selector import (
 
 from . import setpoint_scale, unique_id_for
 from .const import (
+    CONF_HEAT_SOURCE,
     CONF_OUTDOOR_TEMPERATURE_SOURCE,
     CONF_SETPOINT_ON_VOLTS,
     CONF_SETPOINT_TEMPERATURE_AT_MAX,
@@ -158,6 +159,9 @@ OPTIONS_SCHEMA = vol.Schema(
         ),
         vol.Optional(CONF_WATER_SETPOINT_SOURCE): EntitySelector(
             EntitySelectorConfig(domain=["sensor", "input_number", "number"])
+        ),
+        vol.Optional(CONF_HEAT_SOURCE): EntitySelector(
+            EntitySelectorConfig(domain=["binary_sensor", "input_boolean", "switch"])
         ),
         _with_default(CONF_SETPOINT_TEMPERATURE_AT_MIN): _DEGREES,
         _with_default(CONF_SETPOINT_TEMPERATURE_AT_MAX): _DEGREES,
