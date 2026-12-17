@@ -199,6 +199,8 @@ async def test_diagnostics_show_the_setpoint(
         "outdoor_value": None,
         "setpoint_source": SETPOINT_SOURCE,
         "setpoint_value": 100.0,
+        "heat_source": None,
+        "heat_value": None,
         "scale": {
             "temperature_at_min": 70.0,
             "temperature_at_max": 180.0,

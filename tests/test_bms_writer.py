@@ -211,6 +211,8 @@ async def test_diagnostics_show_the_feed(
         "outdoor_value": 41.0,
         "setpoint_source": None,
         "setpoint_value": None,
+        "heat_source": None,
+        "heat_value": None,
         "scale": None,
     }
 
