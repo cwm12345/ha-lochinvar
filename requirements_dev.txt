@@ -2,6 +2,9 @@
 colorlog==6.10.1
 homeassistant==2026.9.3
 pytest-homeassistant-custom-component==0.13.366
+# The test kit installs the newest habluetooth, which it can't work with; this
+# is the version Home Assistant 2026.9.3 pins. Update them together.
+habluetooth==6.26.11
 # What the integration and Home Assistant's modbus integration import; tests
 # never install requirements themselves.
 modbus-connection[tmodbus]==4.12.1

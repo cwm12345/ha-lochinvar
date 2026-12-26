@@ -1,6 +1,9 @@
 {
   "domain": "lochinvar",
   "name": "Lochinvar",
+  "categories": [
+    "climate.thermostats_heating"
+  ],
   "codeowners": [],
   "config_flow": true,
   "dependencies": [
